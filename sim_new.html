@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Энергия алмасу симуляторы — Глюкозадан АТФ-қа</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: #0b101b;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      font-weight: 500;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: #121a2b;
+      border: 1px solid #22304d;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .badge {
+      background: #1d3557;
+      color: #93d5ff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: #182238;
+      color: #dbe6f6;
+      border: 1px solid #2d4066;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .pill:hover {
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .pill.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 14px;
+    }
+
+    .stage-card,
+    .info-card {
+      background: #121a2b;
+      border: 1px solid #22304d;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .stage-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #0d1422;
+    }
+
+    .info-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .step-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.05em;
+    }
+
+    .info-card h2 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+
+    .info-card p {
+      font-size: 0.93rem;
+      font-weight: 500;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    .scheme-box {
+      background: #0d1422;
+      border: 1px solid #253759;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #bae6fd;
+    }
+
+    .note-box {
+      background: rgba(59, 130, 246, 0.12);
+      border-left: 3px solid #60a5fa;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #f1f5f9;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric {
+      background: #0d1422;
+      border: 1px solid #1f2d47;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric span {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #9fb3d1;
+    }
+
+    .metric strong {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .legend {
+      margin-top: auto;
+      border-top: 1px solid #202e4a;
+      padding-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .dot.glucose { background: #38bdf8; }
+    .dot.polymer { background: #a855f7; }
+    .dot.atp { background: #f59e0b; }
+    .dot.pyr { background: #22c55e; }
+
+    .controls {
+      background: #121a2b;
+      border: 1px solid #22304d;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 6px;
+      padding-left: 10px;
+      border-left: 1px solid #263656;
+    }
+
+    .speed-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .btn {
+      background: #19243b;
+      color: #f8fafc;
+      border: 1px solid #324770;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn:hover {
+      background: #223150;
+    }
+
+    .btn.active-speed {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn.primary {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn.primary:hover {
+      background: #15803d;
+    }
+
+    .btn.ghost {
+      background: transparent;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">ҰБТ • БИОЛОГИЯ</span>
+        <h1>Энергия алмасу: глюкоза → гликолиз</h1>
+      </div>
+      <div class="step-pills" id="stepPills">
+        <button class="pill active" data-step="0">1. Дайындық</button>
+        <button class="pill" data-step="1">2. Тасымалдану</button>
+        <button class="pill" data-step="2">3. Фосфорлану</button>
+        <button class="pill" data-step="3">4. Гликолиз соңы</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-card">
+        <canvas id="simCanvas" width="960" height="460"></canvas>
+      </section>
+
+      <aside class="info-card">
+        <div class="step-tag" id="stepTag">1-КЕЗЕҢ • ІШЕК ҚУЫСЫ</div>
+        <h2 id="stepTitle">Дайындық кезеңі (полимерден мономерге)</h2>
+        <p id="stepDesc">
+          Крахмал сияқты полисахаридтер ферменттердің қатысуымен глюкоза мономерлеріне ыдырайды. Бұл сатыда АТФ синтезделмейді.
+        </p>
+
+        <div class="scheme-box" id="schemeBox">
+          Полисахарид (крахмал) → Глюкоза (мономер)
+        </div>
+
+        <div class="note-box" id="noteBox">
+          ҰБТ ескертпесі: Дайындық кезеңінде энергия жылу түрінде бөлінеді, АТФ түзілмейді.
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <span>Локализация</span>
+            <strong id="locText">Ішек қуысы</strong>
+          </div>
+          <div class="metric">
+            <span>АТФ балансы</span>
+            <strong id="atpText">0 АТФ</strong>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div><span class="dot glucose"></span> Глюкоза (C₆H₁₂O₆)</div>
+          <div><span class="dot polymer"></span> Крахмал / Полисахарид</div>
+          <div><span class="dot atp"></span> АТФ / Фосфор тобы</div>
+          <div><span class="dot pyr"></span> Пируват (ПҚҚ)</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="controls">
+      <button id="prevBtn" class="btn">← Алдыңғы</button>
+      <button id="playBtn" class="btn primary">⏸ Кідірту</button>
+      <button id="nextBtn" class="btn">Келесі →</button>
+      <button id="resetBtn" class="btn ghost">↺ Қайта бастау</button>
+
+      <div class="speed-group">
+        <span class="speed-label">Жылдамдық:</span>
+        <button class="btn sm speed-btn" data-speed="0.5">0.5x</button>
+        <button class="btn sm speed-btn active-speed" data-speed="1">1x</button>
+        <button class="btn sm speed-btn" data-speed="1.5">1.5x</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const steps = [
+      {
+        tag: "1-КЕЗЕҢ • ІШЕК ҚУЫСЫ",
+        title: "Дайындық кезеңі (полимерден мономерге)",
+        desc: "Крахмал сияқты полисахаридтер ферменттердің қатысуымен глюкоза мономерлеріне ыдырайды. Бұл сатыда АТФ синтезделмейді.",
+        scheme: "Полисахарид (крахмал) → Глюкоза (мономер)",
+        note: "ҰБТ ескертпесі: Дайындық кезеңінде энергия жылу түрінде бөлінеді, АТФ түзілмейді.",
+        loc: "Ішек қуысы",
+        atp: "0 АТФ"
+      },
+      {
+        tag: "2-КЕЗЕҢ • ЭПИТЕЛИЙ ЖӘНЕ ҚАН",
+        title: "Сіңірілу және жасушаға тасымалдану",
+        desc: "Глюкоза ішек эпителийі арқылы қан капиллярына өтеді, қанмен тасымалданып, нысана жасушаның цитоплазмасына енеді.",
+        scheme: "Ішек → Қан ағымы → Цитоплазма",
+        note: "ҰБТ ескертпесі: Гликолиз жасушаның цитоплазмасында басталады, митохондрияда емес.",
+        loc: "Эпителий → Қан → Жасуша",
+        atp: "0 АТФ"
+      },
+      {
+        tag: "3-КЕЗЕҢ • ЦИТОПЛАЗМА (ГЛИКОЛИЗ)",
+        title: "Глюкозаның белсендірілуі және ыдырауы",
+        desc: "Цитоплазмада глюкоза 2 АТФ жұмсау арқылы фосфорланады және 6 көміртекті тізбек 3 көміртекті екі бөлікке бөлінеді.",
+        scheme: "Глюкоза (6C) + 2 АТФ → 2 × (3C-фосфат) + 2 АДФ",
+        note: "ҰБТ ескертпесі: Бастапқы белсендіруде 2 АТФ жұмсалады (шығын).",
+        loc: "Цитоплазма",
+        atp: "-2 АТФ (жұмсалды)"
+      },
+      {
+        tag: "4-КЕЗЕҢ • ЦИТОПЛАЗМА (ГЛИКОЛИЗ СОҢЫ)",
+        title: "Пируват және таза АТФ шығымы",
+        desc: "Әрбір 3 көміртекті тізбектің тотығуынан 2 пируват (ПҚҚ), 2 НАДН және 4 АТФ түзіледі. Гликолиздің таза нәтижесі: +2 АТФ.",
+        scheme: "Глюкоза + 2 АДФ + 2 Ф + 2 НАД⁺ → 2 Пируват + 2 АТФ (таза) + 2 НАДН",
+        note: "ҰБТ ескертпесі: Гликолиз — анаэробты (O₂-сіз) үдеріс; 4 АТФ түзіліп, 2-еуі өтеледі → таза +2 АТФ.",
+        loc: "Цитоплазма",
+        atp: "+2 АТФ (таза)"
+      }
+    ];
+
+    let currentStep = 0;
+    let isPlaying = true;
+    let progress = 0;
+    let speedMultiplier = 1;
+    let elapsed = 0;
+
+    const stepTag = document.getElementById("stepTag");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDesc = document.getElementById("stepDesc");
+    const schemeBox = document.getElementById("schemeBox");
+    const noteBox = document.getElementById("noteBox");
+    const locText = document.getElementById("locText");
+    const atpText = document.getElementById("atpText");
+    const playBtn = document.getElementById("playBtn");
+    const pills = Array.from(document.querySelectorAll(".pill"));
+    const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
+
+    function syncUI() {
+      const s = steps[currentStep];
+      stepTag.textContent = s.tag;
+      stepTitle.textContent = s.title;
+      stepDesc.textContent = s.desc;
+      schemeBox.textContent = s.scheme;
+      noteBox.textContent = s.note;
+      locText.textContent = s.loc;
+      atpText.textContent = s.atp;
+
+      pills.forEach((pill, idx) => {
+        pill.classList.toggle("active", idx === currentStep);
+      });
+    }
+
+    function setStep(index) {
+      currentStep = (index + steps.length) % steps.length;
+      progress = 0;
+      syncUI();
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => setStep(currentStep - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => setStep(currentStep + 1));
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      currentStep = 0;
+      progress = 0;
+      isPlaying = true;
+      playBtn.textContent = "⏸ Кідірту";
+      syncUI();
+    });
+
+    playBtn.addEventListener("click", () => {
+      isPlaying = !isPlaying;
+      playBtn.textContent = isPlaying ? "⏸ Кідірту" : "▶ Ойнату";
+    });
+
+    pills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        setStep(Number(pill.dataset.step));
+      });
+    });
+
+    speedBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        speedMultiplier = Number(btn.dataset.speed);
+        speedBtns.forEach((b) => b.classList.remove("active-speed"));
+        btn.classList.add("active-speed");
+      });
+    });
+
+    function lerp(a, b, t) {
+      return a + (b - a) * Math.min(Math.max(t, 0), 1);
+    }
+
+    function easeInOut(t) {
+      const c = Math.min(Math.max(t, 0), 1);
+      return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+    }
+
+    function drawZone(x, y, w, h, label, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "#334873";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, h);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "800 12px sans-serif";
+      ctx.fillText(label, x + 12, y + 22);
+    }
+
+    function drawPulseRing(x, y, radius, color, alpha) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = Math.max(alpha, 0);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTrail(points, color) {
+      if (points.length < 2) return;
+      for (let i = 0; i < points.length; i++) {
+        const pt = points[i];
+        const ratio = (i + 1) / points.length;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r * ratio * 0.65, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = ratio * 0.24;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawMolecule(x, y, r, label, bg, textColor = "#ffffff", wobble = 0) {
+      const dx = Math.sin(elapsed * 3.2 + wobble) * 1.8;
+      const dy = Math.cos(elapsed * 2.6 + wobble) * 1.8;
+      const mx = x + dx;
+      const my = y + dy;
+
+      ctx.beginPath();
+      ctx.arc(mx, my, r, 0, Math.PI * 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#f8fafc";
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = "800 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, mx, my);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    function drawMembraneChannel() {
+      const gateY = 210;
+      ctx.save();
+      ctx.fillStyle = "#172540";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.fillRect(458, gateY - 28, 24, 56);
+      ctx.strokeRect(458, gateY - 28, 24, 56);
+
+      const pulsePhase = (elapsed * 1.4) % 1;
+      drawPulseRing(470, gateY, 12 + pulsePhase * 18, "#38bdf8", 0.7 * (1 - pulsePhase));
+      ctx.restore();
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawZone(20, 30, 210, 400, "ІШЕК ҚУЫСЫ", "rgba(56, 189, 248, 0.05)");
+      drawZone(245, 30, 210, 400, "ЭПИТЕЛИЙ & ҚАН", "rgba(244, 114, 182, 0.05)");
+      drawZone(470, 30, 470, 400, "ЖАСУША ЦИТОПЛАЗМАСЫ", "rgba(34, 197, 94, 0.05)");
+
+      ctx.save();
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(470, 30);
+      ctx.lineTo(470, 430);
+      ctx.stroke();
+      ctx.restore();
+
+      drawMembraneChannel();
+
+      const t = easeInOut(progress);
+
+      if (currentStep === 0) {
+        const polyX = lerp(130, 92, t);
+        const polyY = lerp(155, 138, t);
+        drawMolecule(polyX, polyY, 28, "Крахмал", "#a855f7", "#ffffff", 0.4);
+
+        if (progress > 0.25) {
+          const g1x = lerp(polyX, 152, (t - 0.25) / 0.75);
+          const g1y = lerp(polyY, 255, (t - 0.25) / 0.75);
+          const g2x = lerp(polyX, 88, (t - 0.25) / 0.75);
+          const g2y = lerp(polyY, 325, (t - 0.25) / 0.75);
+
+          drawTrail([{ x: polyX, y: polyY, r: 20 }, { x: g1x, y: g1y, r: 22 }], "#38bdf8");
+          drawTrail([{ x: polyX, y: polyY, r: 20 }, { x: g2x, y: g2y, r: 22 }], "#38bdf8");
+
+          drawMolecule(g1x, g1y, 22, "Глюкоза", "#38bdf8", "#ffffff", 1.2);
+          drawMolecule(g2x, g2y, 22, "Глюкоза", "#38bdf8", "#ffffff", 2.3);
+        }
+      } else if (currentStep === 1) {
+        const gx = lerp(110, 635, t);
+        const gy = lerp(240, 210, t) + Math.sin(t * Math.PI * 2) * 26;
+
+        const trail = [];
+        for (let k = 1; k <= 5; k++) {
+          const tk = Math.max(t - k * 0.06, 0);
+          trail.push({
+            x: lerp(110, 635, tk),
+            y: lerp(240, 210, tk) + Math.sin(tk * Math.PI * 2) * 26,
+            r: 22
+          });
+        }
+        drawTrail(trail, "#38bdf8");
+
+        if (Math.abs(gx - 470) < 35) {
+          drawPulseRing(470, gy, 24 + Math.sin(elapsed * 10) * 5, "#60a5fa", 0.85);
+        }
+
+        drawMolecule(gx, gy, 24, "Глюкоза", "#38bdf8", "#ffffff", 0.8);
+      } else if (currentStep === 2) {
+        const baseX = lerp(555, 630, Math.min(t * 1.4, 1));
+        drawMolecule(baseX, 210, 26, "Глюкоза", "#38bdf8", "#ffffff", 0.5);
+
+        if (progress > 0.2) {
+          const pProg = Math.min((progress - 0.2) / 0.45, 1);
+          const p1x = lerp(700, 635, pProg);
+          const p1y = lerp(120, 182, pProg);
+          const p2x = lerp(700, 635, pProg);
+          const p2y = lerp(300, 238, pProg);
+
+          drawMolecule(p1x, p1y, 17, "АТФ→АДФ", "#f59e0b", "#ffffff", 1.1);
+          drawMolecule(p2x, p2y, 17, "АТФ→АДФ", "#f59e0b", "#ffffff", 2.0);
+        }
+
+        if (progress > 0.45) {
+          const sProg = easeInOut((progress - 0.45) / 0.55);
+          const topX = lerp(640, 805, sProg);
+          const topY = lerp(210, 145, sProg);
+          const botX = lerp(640, 805, sProg);
+          const botY = lerp(210, 275, sProg);
+
+          drawTrail([{ x: 640, y: 210, r: 20 }, { x: topX, y: topY, r: 22 }], "#0ea5e9");
+          drawTrail([{ x: 640, y: 210, r: 20 }, { x: botX, y: botY, r: 22 }], "#0ea5e9");
+
+          drawMolecule(topX, topY, 22, "3C-P", "#0ea5e9", "#ffffff", 1.5);
+          drawMolecule(botX, botY, 22, "3C-P", "#0ea5e9", "#ffffff", 2.7);
+        }
+      } else if (currentStep === 3) {
+        const px = lerp(665, 845, t);
+        const py1 = lerp(145, 155, t);
+        const py2 = lerp(275, 275, t);
+
+        drawTrail([{ x: 665, y: 145, r: 22 }, { x: px, y: py1, r: 24 }], "#22c55e");
+        drawTrail([{ x: 665, y: 275, r: 22 }, { x: px, y: py2, r: 24 }], "#22c55e");
+
+        drawMolecule(px, py1, 24, "Пируват", "#22c55e", "#ffffff", 0.9);
+        drawMolecule(px, py2, 24, "Пируват", "#22c55e", "#ffffff", 1.9);
+
+        if (progress > 0.25) {
+          const ringPhase = (elapsed * 1.8) % 1;
+          drawPulseRing(755, 95, 18 + ringPhase * 14, "#f59e0b", 0.8 * (1 - ringPhase));
+          drawPulseRing(755, 345, 18 + ringPhase * 14, "#f59e0b", 0.8 * (1 - ringPhase));
+
+          drawMolecule(755, 95, 18, "+2 АТФ", "#f59e0b", "#ffffff", 1.3);
+          drawMolecule(755, 345, 18, "+2 АТФ", "#f59e0b", "#ffffff", 2.4);
+          drawMolecule(855, 95, 18, "НАДН", "#eab308", "#ffffff", 3.1);
+        }
+      }
+
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(40, 405, 880, 8);
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(40, 405, 880 * progress, 8);
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      if (isPlaying) {
+        elapsed += dt * speedMultiplier;
+        progress += dt * 0.22 * speedMultiplier;
+        if (progress >= 1) {
+          progress = 0;
+          currentStep = (currentStep + 1) % steps.length;
+          syncUI();
+        }
+      }
+
+      drawScene();
+      requestAnimationFrame(loop);
+    }
+
+    syncUI();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
